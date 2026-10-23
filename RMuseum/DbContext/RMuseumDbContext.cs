@@ -115,6 +115,9 @@ namespace RMuseum.DbContext
             builder.Entity<PoemMusicTrack>()
                 .HasIndex(c => new { c.Approved, c.Rejected });
 
+            builder.Entity<PDFGanjoorLink>()
+                .HasIndex(l => new { l.ReviewResult, l.Synchronized });
+
             builder.Entity<RArtifactMasterRecord>()
                 .HasIndex(c => new { c.CoverItemIndex, c.Status });
 

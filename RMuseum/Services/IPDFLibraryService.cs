@@ -638,8 +638,9 @@ namespace RMuseum.Services
         /// <summary>
         /// get unsynced approved pdf ganjoor links
         /// </summary>
+        /// <param name="take">optional: maximum number of links to return (oldest reviewed first)</param>
         /// <returns></returns>
-        Task<RServiceResult<PDFGanjoorLink[]>> GetUnsyncedPDFGanjoorLinksAsync();
+        Task<RServiceResult<PDFGanjoorLink[]>> GetUnsyncedPDFGanjoorLinksAsync(int? take = null);
 
         /// <summary>
         /// synchronize ganjoor link

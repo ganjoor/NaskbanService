@@ -2653,6 +2653,8 @@ namespace RMuseum.Migrations
 
                     b.HasIndex("SuggestedById");
 
+                    b.HasIndex("ReviewResult", "Synchronized");
+
                     b.ToTable("PDFGanjoorLinks");
                 });
 

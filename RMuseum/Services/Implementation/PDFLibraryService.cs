@@ -2278,17 +2278,19 @@ namespace RMuseum.Services.Implementation
         /// <summary>
         /// get unsynced approved pdf ganjoor links
         /// </summary>
+        /// <param name="take">optional: maximum number of links to return (oldest reviewed first)</param>
         /// <returns></returns>
-        public async Task<RServiceResult<PDFGanjoorLink[]>> GetUnsyncedPDFGanjoorLinksAsync()
+        public async Task<RServiceResult<PDFGanjoorLink[]>> GetUnsyncedPDFGanjoorLinksAsync(int? take = null)
         {
             try
             {
-                return new RServiceResult<PDFGanjoorLink[]>
-                    (
-                    await _context.PDFGanjoorLinks.AsNoTracking()
-                            .Where(l => l.ReviewResult == ReviewResult.Approved && l.Synchronized == false)
-                            .ToArrayAsync()
-                    );
+                var query = _context.PDFGanjoorLinks.AsNoTracking()
+                            .Where(l => l.ReviewResult == ReviewResult.Approved && l.Synchronized == false);
+                if (take.HasValue && take.Value > 0)
+                {
+                    query = query.OrderBy(l => l.ReviewDate).Take(take.Value);
+                }
+                return new RServiceResult<PDFGanjoorLink[]>(await query.ToArrayAsync());
             }
             catch (Exception exp)
             {

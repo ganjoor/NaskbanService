@@ -828,10 +828,11 @@
             <param name="result"></param>
             <returns></returns>
         </member>
-        <member name="M:RMuseum.Controllers.PDFLibraryController.GetUnsyncedPDFGanjoorLinksAsync">
+        <member name="M:RMuseum.Controllers.PDFLibraryController.GetUnsyncedPDFGanjoorLinksAsync(System.Nullable{System.Int32})">
             <summary>
             ganjoor approved unsycned links
             </summary>
+            <param name="take">optional: maximum number of links to return (oldest reviewed first); all if omitted</param>
             <returns></returns>
         </member>
         <member name="M:RMuseum.Controllers.PDFLibraryController.SynchronizePDFGanjoorLinkAsync(System.Guid)">
@@ -15583,10 +15584,11 @@
             </summary>
             <returns></returns>
         </member>
-        <member name="M:RMuseum.Services.Implementation.PDFLibraryService.GetUnsyncedPDFGanjoorLinksAsync">
+        <member name="M:RMuseum.Services.Implementation.PDFLibraryService.GetUnsyncedPDFGanjoorLinksAsync(System.Nullable{System.Int32})">
             <summary>
             get unsynced approved pdf ganjoor links
             </summary>
+            <param name="take">optional: maximum number of links to return (oldest reviewed first)</param>
             <returns></returns>
         </member>
         <member name="M:RMuseum.Services.Implementation.PDFLibraryService.SynchronizePDFGanjoorLinkAsync(System.Guid)">
@@ -16643,10 +16645,11 @@
             <param name="result"></param>
             <returns></returns>
         </member>
-        <member name="M:RMuseum.Services.IPDFLibraryService.GetUnsyncedPDFGanjoorLinksAsync">
+        <member name="M:RMuseum.Services.IPDFLibraryService.GetUnsyncedPDFGanjoorLinksAsync(System.Nullable{System.Int32})">
             <summary>
             get unsynced approved pdf ganjoor links
             </summary>
+            <param name="take">optional: maximum number of links to return (oldest reviewed first)</param>
             <returns></returns>
         </member>
         <member name="M:RMuseum.Services.IPDFLibraryService.SynchronizePDFGanjoorLinkAsync(System.Guid)">

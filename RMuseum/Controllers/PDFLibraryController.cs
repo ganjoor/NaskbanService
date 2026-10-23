@@ -33,6 +33,7 @@ namespace RMuseum.Controllers
         ///get all published pdfbooks (including CoverImage info but not pages or tagibutes info) - check paging-headers for paging info
         /// </summary>
         /// <param name="paging"></param>
+        /// <param name="sort">Newest or MostPopular</param>
         /// <returns></returns>
 
         [HttpGet]
@@ -74,6 +75,7 @@ namespace RMuseum.Controllers
         /// get all pdf books visible by user (including CoverImage info but not items info)
         /// </summary>
         /// <param name="paging"></param>
+        /// <param name="sort">Newest or MostPopular</param>
         /// <returns></returns>
         [HttpGet]
         [Route("secure")]
@@ -2122,15 +2124,16 @@ namespace RMuseum.Controllers
         /// <summary>
         /// ganjoor approved unsycned links
         /// </summary>
+        /// <param name="take">optional: maximum number of links to return (oldest reviewed first); all if omitted</param>
         /// <returns></returns>
         [HttpGet]
         [Route("ganjoor/unsynched")]
         [Authorize(Policy = RMuseumSecurableItem.PDFLibraryEntityShortName + ":" + RMuseumSecurableItem.ReviewGanjoorLinksOperationShortName)]
         [ProducesResponseType((int)HttpStatusCode.OK, Type = typeof(PDFGanjoorLink[]))]
         [ProducesResponseType((int)HttpStatusCode.BadRequest, Type = typeof(string))]
-        public async Task<IActionResult> GetUnsyncedPDFGanjoorLinksAsync()
+        public async Task<IActionResult> GetUnsyncedPDFGanjoorLinksAsync([FromQuery] int? take = null)
         {
-            RServiceResult<PDFGanjoorLink[]> res = await _pdfService.GetUnsyncedPDFGanjoorLinksAsync();
+            RServiceResult<PDFGanjoorLink[]> res = await _pdfService.GetUnsyncedPDFGanjoorLinksAsync(take);
             if (!string.IsNullOrEmpty(res.ExceptionString))
                 return BadRequest(res.ExceptionString);
             return Ok(res.Result);
