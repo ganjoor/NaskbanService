@@ -2485,109 +2485,88 @@ namespace RMuseum.Services.Implementation
         {
             try
             {
-                var dbPage = await _context.PDFPages.Where(p => p.Id == model.Id).SingleAsync();
-                if (model.AIRevised && !dbPage.AIRevised)
+                // SQL Server retries are enabled in Startup. Retry the entire transaction,
+                // not individual statements, so the original text and active text stay atomic.
+                var strategy = _context.Database.CreateExecutionStrategy();
+                await strategy.ExecuteAsync(async () =>
                 {
-                    if (!string.IsNullOrEmpty(dbPage.PageText))
+                    await using var transaction = await _context.Database.BeginTransactionAsync(
+                        System.Data.IsolationLevel.Serializable);
+                    try
                     {
-                        _context.Add
-                            (
-                            new PDFPageUnrevisedText()
+                        var dbPage = await _context.PDFPages.SingleAsync(p => p.Id == model.Id);
+                        if (model.AIRevised && !dbPage.AIRevised &&
+                            !string.IsNullOrEmpty(dbPage.PageText) &&
+                            !await _context.PDFPageUnrevisedTexts.AnyAsync(t => t.PageId == dbPage.Id))
+                        {
+                            _context.PDFPageUnrevisedTexts.Add(new PDFPageUnrevisedText
                             {
                                 PageId = dbPage.Id,
                                 PageText = dbPage.PageText,
-                            }
-                            );
-                        await _context.SaveChangesAsync();
-                    }
-                }
-                if (model.FullResolutionImageWidth != 0 && model.FullResolutionImageHeight != 0)
-                {
-                    dbPage.FullResolutionImageWidth = model.FullResolutionImageWidth;
-                    dbPage.FullResolutionImageHeight = model.FullResolutionImageHeight;
-                }
-                if (model.AIRevised)
-                    dbPage.AIRevised = true;
-                else
-                {
-                    dbPage.OCRed = model.OCRed;
-                    dbPage.OCRTime = DateTime.Now;
-                }
+                            });
+                        }
 
-
-
-                dbPage.PageText = model.PageText;
-                _context.Update(dbPage);
-                await _context.SaveChangesAsync();
-
-                var pdfBook = await _context.PDFBooks
-                            .Include(b => b.Pages)
-                            .Where(b => b.Id == dbPage.PDFBookId)
-                            .SingleAsync();
-                if (model.AIRevised)
-                {
-                    if (!pdfBook.Pages.Any(p => p.AIRevised == false))
-                    {
-                        pdfBook.AIRevised = true;
-                        string oldBookText = pdfBook.BookText;
-                        try
+                        if (model.FullResolutionImageWidth != 0 && model.FullResolutionImageHeight != 0)
                         {
-                            string bookText = "";
-                            foreach (var page in pdfBook.Pages.OrderBy(p => p.PageNumber))
+                            dbPage.FullResolutionImageWidth = model.FullResolutionImageWidth;
+                            dbPage.FullResolutionImageHeight = model.FullResolutionImageHeight;
+                        }
+                        if (model.AIRevised)
+                            dbPage.AIRevised = true;
+                        else
+                        {
+                            dbPage.OCRed = model.OCRed;
+                            dbPage.OCRTime = DateTime.Now;
+                        }
+                        dbPage.PageText = model.PageText;
+                        await _context.SaveChangesAsync();
+
+                        var bookId = dbPage.PDFBookId;
+                        var pages = _context.PDFPages.AsNoTracking().Where(p => p.PDFBookId == bookId);
+                        var books = _context.PDFBooks.Where(b => b.Id == bookId);
+                        bool incomplete = model.AIRevised
+                            ? await pages.AnyAsync(p => !p.AIRevised)
+                            : await pages.AnyAsync(p => !p.OCRed);
+
+                        if (!incomplete)
+                        {
+                            // Fetch only text, in page order, and only when the book is complete.
+                            var pageTexts = await pages.OrderBy(p => p.PageNumber)
+                                .Select(p => p.PageText).ToListAsync();
+                            var bookText = new System.Text.StringBuilder();
+                            foreach (var pageText in pageTexts)
                             {
-                                if (!string.IsNullOrEmpty(page.PageText))
-                                {
-                                    bookText += page.PageText;
-                                    bookText += Environment.NewLine;
-                                }
+                                if (!string.IsNullOrEmpty(pageText))
+                                    bookText.AppendLine(pageText);
                             }
-                            pdfBook.BookText = bookText;
-                            _context.Update(pdfBook);
-                            await _context.SaveChangesAsync();
-                        }
-                        catch //if book text exceeds field max length, is it possible?
-                        {
-                            pdfBook.BookText = oldBookText;
-                            _context.Update(pdfBook);
-                            await _context.SaveChangesAsync();
-                        }
-
-                    }
-                }
-                else
-                if (!pdfBook.Pages.Any(p => p.OCRed == false))
-                {
-                    pdfBook.OCRed = true;
-                    pdfBook.OCRTime = DateTime.Now;
-
-                    try
-                    {
-                        string bookText = "";
-                        foreach (var page in pdfBook.Pages.OrderBy(p => p.PageNumber))
-                        {
-                            if (!string.IsNullOrEmpty(page.PageText))
+                            var text = bookText.ToString();
+                            if (model.AIRevised)
+                                await books.ExecuteUpdateAsync(s => s
+                                    .SetProperty(b => b.AIRevised, true)
+                                    .SetProperty(b => b.BookText, text));
+                            else
                             {
-                                bookText += page.PageText;
-                                bookText += Environment.NewLine;
+                                var now = DateTime.Now;
+                                await books.ExecuteUpdateAsync(s => s
+                                    .SetProperty(b => b.OCRed, true)
+                                    .SetProperty(b => b.OCRTime, now)
+                                    .SetProperty(b => b.BookText, text));
                             }
                         }
-                        pdfBook.BookText = bookText;
-                        _context.Update(pdfBook);
-                        await _context.SaveChangesAsync();
+                        else if (!model.AIRevised)
+                        {
+                            await books.Where(b => b.OCRed).ExecuteUpdateAsync(s => s
+                                .SetProperty(b => b.OCRed, false));
+                        }
+
+                        await transaction.CommitAsync();
                     }
-                    catch //if book text exceeds field max length, is it possible?
+                    finally
                     {
-                        pdfBook.BookText = "";
-                        _context.Update(pdfBook);
-                        await _context.SaveChangesAsync();
+                        // A retry must read fresh database state, including after an ambiguous commit.
+                        _context.ChangeTracker.Clear();
                     }
-                }
-                else if (pdfBook.OCRed)
-                {
-                    pdfBook.OCRed = false;
-                    _context.Update(pdfBook);
-                    await _context.SaveChangesAsync();
-                }
+                });
                 return new RServiceResult<bool>(true);
             }
             catch (Exception exp)
