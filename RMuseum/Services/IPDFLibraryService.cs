@@ -642,6 +642,10 @@ namespace RMuseum.Services
         /// <returns></returns>
         Task<RServiceResult<PDFGanjoorLink[]>> GetUnsyncedPDFGanjoorLinksAsync(int? take = null);
 
+        /// <summary>Read-only list of all existing Ganjoor links for a book.</summary>
+        Task<RServiceResult<NaskbanAuditLinkViewModel[]>> GetBookGanjoorAuditLinksAsync(int bookId);
+
+
         /// <summary>
         /// synchronize ganjoor link
         /// </summary>

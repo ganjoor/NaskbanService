@@ -2121,6 +2121,20 @@ namespace RMuseum.Controllers
             return Ok();
         }
 
+        /// <summary>Read-only snapshot of all Ganjoor links for one PDF book.</summary>
+        [HttpGet("ganjoor/books/{bookId:int}/links")]
+        [Authorize(Policy = RMuseumSecurableItem.PDFLibraryEntityShortName + ":" +
+            RMuseumSecurableItem.ReviewGanjoorLinksOperationShortName)]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        [ProducesResponseType((int)HttpStatusCode.OK, Type = typeof(NaskbanAuditLinkViewModel[]))]
+        public async Task<IActionResult> GetBookGanjoorAuditLinksAsync(int bookId)
+        {
+            var res = await _pdfService.GetBookGanjoorAuditLinksAsync(bookId);
+            if (!string.IsNullOrEmpty(res.ExceptionString))
+                return BadRequest(res.ExceptionString);
+            return Ok(res.Result);
+        }
+
         /// <summary>
         /// ganjoor approved unsycned links
         /// </summary>
