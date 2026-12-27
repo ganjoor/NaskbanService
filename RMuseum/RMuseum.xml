@@ -148,6 +148,7 @@
             get all published pdfbooks (including CoverImage info but not pages or tagibutes info) - check paging-headers for paging info
              </summary>
              <param name="paging"></param>
+             <param name="sort">Newest or MostPopular</param>
              <returns></returns>
         </member>
         <member name="M:RMuseum.Controllers.PDFLibraryController.GetUserVisiblePDFBooksAsync(RSecurityBackend.Models.Generic.PagingParameterModel,System.String)">
@@ -155,6 +156,7 @@
             get all pdf books visible by user (including CoverImage info but not items info)
             </summary>
             <param name="paging"></param>
+            <param name="sort">Newest or MostPopular</param>
             <returns></returns>
         </member>
         <member name="M:RMuseum.Controllers.PDFLibraryController.GetUserVisiblePDFBookAsync(System.Int32,System.Boolean,System.Boolean,System.Boolean)">
@@ -827,6 +829,9 @@
             <param name="linkId"></param>
             <param name="result"></param>
             <returns></returns>
+        </member>
+        <member name="M:RMuseum.Controllers.PDFLibraryController.GetBookGanjoorAuditLinksAsync(System.Int32)">
+            <summary>Read-only snapshot of all Ganjoor links for one PDF book.</summary>
         </member>
         <member name="M:RMuseum.Controllers.PDFLibraryController.GetUnsyncedPDFGanjoorLinksAsync(System.Nullable{System.Int32})">
             <summary>
@@ -2263,6 +2268,18 @@
             <inheritdoc />
         </member>
         <member name="M:RMuseum.Migrations.AddPageFetchCountField.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:RMuseum.Migrations.PDFGanjoorLinkSyncIndex">
+            <inheritdoc />
+        </member>
+        <member name="M:RMuseum.Migrations.PDFGanjoorLinkSyncIndex.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:RMuseum.Migrations.PDFGanjoorLinkSyncIndex.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:RMuseum.Migrations.PDFGanjoorLinkSyncIndex.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
             <inheritdoc />
         </member>
         <member name="T:RMuseum.Models.Accounting.DonationExpenditure">
@@ -5201,6 +5218,12 @@
         <member name="P:RMuseum.Models.GanjoorIntegration.ViewModels.LinkSuggestion.ItemId">
             <summary>
             Artifact Item Id
+            </summary>
+        </member>
+        <member name="T:RMuseum.Models.GanjoorIntegration.ViewModels.NaskbanAuditLinkViewModel">
+            <summary>
+            Read-only administrative snapshot of a PDF-to-Ganjoor link.
+            No user identity, credentials or other navigation data is returned.
             </summary>
         </member>
         <member name="T:RMuseum.Models.GanjoorIntegration.ViewModels.PinterestLinkViewModel">
@@ -14875,6 +14898,12 @@
             <param name="ajaxPageIndexEnd"></param>
             <param name="finalizeDownload"></param>
         </member>
+        <member name="M:RMuseum.Services.Implementation.PDFLibraryService.GetBookGanjoorAuditLinksAsync(System.Int32)">
+            <summary>
+            All link states for one book, including awaiting and rejected links.
+            This method deliberately does not modify sync flags or page tags.
+            </summary>
+        </member>
         <member name="M:RMuseum.Services.Implementation.PDFLibraryService.QueueGanjoorPoemMatchAsync(RMuseum.Models.PDFLibrary.ViewModels.GanjoorPoemMatchViewModel)">
             <summary>
             queue ganjoor poem match finding
@@ -16651,6 +16680,9 @@
             </summary>
             <param name="take">optional: maximum number of links to return (oldest reviewed first)</param>
             <returns></returns>
+        </member>
+        <member name="M:RMuseum.Services.IPDFLibraryService.GetBookGanjoorAuditLinksAsync(System.Int32)">
+            <summary>Read-only list of all existing Ganjoor links for a book.</summary>
         </member>
         <member name="M:RMuseum.Services.IPDFLibraryService.SynchronizePDFGanjoorLinkAsync(System.Guid)">
             <summary>
