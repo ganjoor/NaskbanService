@@ -400,6 +400,7 @@ namespace RMuseum.Services.Implementation
         /// </summary>
         /// <param name="paging"></param>
         /// <param name="statusArray"></param>
+        /// <param name="sortMode"></param>
         /// <returns></returns>
         public async Task<RServiceResult<(PaginationMetadata PagingMeta, PDFBook[] Books)>> GetAllPDFBooksAsync(PagingParameterModel paging, PublishStatus[] statusArray, PDFBookSortMode sortMode = PDFBookSortMode.Newest)
         {

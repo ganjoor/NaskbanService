@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using RMuseum.Models.Artifact;
 using RMuseum.Models.Artifact.ViewModels;
 using RMuseum.Models.GanjoorIntegration;
@@ -641,6 +641,10 @@ namespace RMuseum.Services
         /// <param name="take">optional: maximum number of links to return (oldest reviewed first)</param>
         /// <returns></returns>
         Task<RServiceResult<PDFGanjoorLink[]>> GetUnsyncedPDFGanjoorLinksAsync(int? take = null);
+
+        /// <summary>Preview or correct one existing Naskban page link.</summary>
+        Task<RServiceResult<NaskbanPageCorrectionReceipt>> CorrectNaskbanPageAsync(
+            Guid linkId, NaskbanPageCorrectionRequest request);
 
         /// <summary>Read-only list of all existing Ganjoor links for a book.</summary>
         Task<RServiceResult<NaskbanAuditLinkViewModel[]>> GetBookGanjoorAuditLinksAsync(int bookId);

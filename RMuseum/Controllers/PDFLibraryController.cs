@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RMuseum.Models.Auth.Memory;
@@ -2119,6 +2119,21 @@ namespace RMuseum.Controllers
             if (!string.IsNullOrEmpty(suggestion.ExceptionString))
                 return BadRequest(suggestion.ExceptionString);
             return Ok();
+        }
+
+        /// <summary>Preview or correct one existing approved page link.</summary>
+        [HttpPut("ganjoor/links/{linkId:guid}/page-correction")]
+        [Authorize(Policy = RMuseumSecurableItem.PDFLibraryEntityShortName + ":" +
+            RMuseumSecurableItem.ReviewGanjoorLinksOperationShortName)]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        [ProducesResponseType((int)HttpStatusCode.OK, Type = typeof(NaskbanPageCorrectionReceipt))]
+        public async Task<IActionResult> CorrectNaskbanPageAsync(
+            Guid linkId, [FromBody] NaskbanPageCorrectionRequest request)
+        {
+            var res = await _pdfService.CorrectNaskbanPageAsync(linkId, request);
+            if (!string.IsNullOrEmpty(res.ExceptionString))
+                return BadRequest(res.ExceptionString);
+            return Ok(res.Result);
         }
 
         /// <summary>Read-only snapshot of all Ganjoor links for one PDF book.</summary>

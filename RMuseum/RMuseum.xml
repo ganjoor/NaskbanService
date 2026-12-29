@@ -830,6 +830,9 @@
             <param name="result"></param>
             <returns></returns>
         </member>
+        <member name="M:RMuseum.Controllers.PDFLibraryController.CorrectNaskbanPageAsync(System.Guid,RMuseum.Models.GanjoorIntegration.NaskbanPageCorrectionRequest)">
+            <summary>Preview or correct one existing approved page link.</summary>
+        </member>
         <member name="M:RMuseum.Controllers.PDFLibraryController.GetBookGanjoorAuditLinksAsync(System.Int32)">
             <summary>Read-only snapshot of all Ganjoor links for one PDF book.</summary>
         </member>
@@ -4883,6 +4886,18 @@
         <member name="F:RMuseum.Models.GanjoorIntegration.LinkType.Naskban">
             <summary>
             Naskban
+            </summary>
+        </member>
+        <member name="T:RMuseum.Models.GanjoorIntegration.NaskbanPageCorrectionRequest">
+            <summary>
+            Compare-and-set request for an already approved, synchronized link.
+            The caller previews both services before committing either.
+            </summary>
+        </member>
+        <member name="T:RMuseum.Models.GanjoorIntegration.NaskbanPageCorrectionReceipt">
+            <summary>
+            Preview or commit receipt. Original fields are recorded in the client's
+            recovery journal before any write. No authentication data is returned.
             </summary>
         </member>
         <member name="T:RMuseum.Models.GanjoorIntegration.PDFGanjoorLink">
@@ -16680,6 +16695,9 @@
             </summary>
             <param name="take">optional: maximum number of links to return (oldest reviewed first)</param>
             <returns></returns>
+        </member>
+        <member name="M:RMuseum.Services.IPDFLibraryService.CorrectNaskbanPageAsync(System.Guid,RMuseum.Models.GanjoorIntegration.NaskbanPageCorrectionRequest)">
+            <summary>Preview or correct one existing Naskban page link.</summary>
         </member>
         <member name="M:RMuseum.Services.IPDFLibraryService.GetBookGanjoorAuditLinksAsync(System.Int32)">
             <summary>Read-only list of all existing Ganjoor links for a book.</summary>
