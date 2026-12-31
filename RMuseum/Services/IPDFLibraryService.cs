@@ -675,6 +675,13 @@ namespace RMuseum.Services
         /// <param name="model"></param>
         /// <returns></returns>
         Task<RServiceResult<bool>> SetPDFPageOCRInfoAsync(PDFPageOCRDataViewModel model);
+        
+        /// <summary>
+        /// Import an external OCR batch, with stale-state protection.
+        /// </summary>
+        Task<RServiceResult<PDFOcrImportResult>> ImportPDFPageOcrAsync(
+            int bookId, PDFOcrImportViewModel model);
+
 
         /// <summary>
         /// get next un-aied PDF Book and add it to a queue
